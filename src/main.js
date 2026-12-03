@@ -18,6 +18,13 @@ let searchTerm = '';
 let sortBy = 'featured';
 let selectedProduct = null;
 let adminOpen = false;
+let adminMode = new URLSearchParams(window.location.search).get('admin') === '1' || window.location.hash === '#lunaria-admin';
+if (window.location.hash === '#lunaria-admin') {
+  const adminUrl = new URL(window.location.href);
+  adminUrl.hash = '';
+  adminUrl.searchParams.set('admin', '1');
+  window.history.replaceState(null, '', adminUrl.pathname + adminUrl.search);
+}
 let adminTab = 'products';
 let editingProduct = null;
 let editingCollection = null;
@@ -94,7 +101,7 @@ async function uploadProductImages(files, productId, existing = []) {
 function showLogin() {
   document.body.insertAdjacentHTML('beforeend', `<div class="form-backdrop" id="login-backdrop"><form class="edit-form" id="login-form" style="max-width:440px"><div class="form-heading"><div><p class="eyebrow">LUNARIA STUDIO</p><h3>Acceso privado</h3></div><button type="button" class="icon-button" id="close-login" aria-label="Cerrar">${icon('close')}</button></div><p>Inicia sesión para administrar tu catálogo.</p><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label><p class="login-error" id="login-error" role="alert"></p><div class="form-actions"><button type="button" class="button-secondary" id="cancel-login">Cancelar</button><button type="submit" class="button-primary">Entrar</button></div></form></div>`);
   document.querySelector('#login-form input[name="email"]')?.focus();
-  document.querySelector('#login-backdrop')?.addEventListener('click',e=>{if(e.target.id==='login-backdrop'){document.querySelector('#login-backdrop')?.remove();if(location.hash==='#lunaria-admin')history.replaceState(null,'',location.pathname+location.search);}});
+  document.querySelector('#login-backdrop')?.addEventListener('click',e=>{if(e.target.id==='login-backdrop'){document.querySelector('#login-backdrop')?.remove();}});
 }
 async function verifyAdmin() {
   const { data: result, error } = await supabase.from('admin_users').select('user_id').eq('user_id', session.user.id).maybeSingle();
@@ -126,7 +133,7 @@ function visibleProducts() {
 }
 function statusLabel(status) { return ({available:'Disponible',reserved:'Reservado',sold:'Agotado'})[status] || 'Disponible'; }
 function renderHeader() {
- return `<header class="site-header"><a class="brand" href="#inicio" aria-label="Lunaria, inicio"><img src="/assets/1.png" alt="Lunaria — Pendientes de otro planeta"></a><nav class="main-nav" aria-label="Navegación principal"><a href="#catalogo">Catálogo</a><a href="#colecciones">Colecciones</a><a href="#marca">La marca</a></nav><div class="header-actions"><a class="instagram-link" href="https://www.instagram.com/lunaria.craft.studio?jplx=MTYxYmliZXVhb2F4cg%3D%3D&utm_source=qr" target="_blank" rel="noreferrer" aria-label="Instagram de Lunaria">${icon('instagram')}</a><button class="mobile-menu" id="mobile-menu" aria-label="Abrir navegación" aria-expanded="false">${icon('menu')}</button></div></header>`;
+ return `<header class="site-header"><a class="brand" href="#inicio" aria-label="Lunaria, inicio"><img src="/assets/1.png" alt="Lunaria — Pendientes de otro planeta"></a><nav class="main-nav" aria-label="Navegación principal"><a href="#catalogo">Catálogo</a><a href="#colecciones">Colecciones</a><a href="#marca">La marca</a></nav><div class="header-actions">${adminMode?'<button class="admin-entry" id="open-admin">Administrar</button>':''}<a class="instagram-link' href="https://www.instagram.com/lunaria.craft.studio?jplx=MTYxYmliZXVhb2F4cg%3D%3D&utm_source=qr" target="_blank" rel="noreferrer" aria-label="Instagram de Lunaria">${icon('instagram')}</a><button class="mobile-menu" id="mobile-menu" aria-label="Abrir navegación" aria-expanded="false">${icon('menu')}</button></div></header>`;
 }
 function renderCollectionCards() {
  const collections=data.collections.filter(c=>c.visible!==false).sort((a,b)=>(a.order||0)-(b.order||0));
@@ -188,7 +195,7 @@ async function openAdmin() {
     adminOpen=true; document.body.insertAdjacentHTML('beforeend',adminPanel()); document.body.classList.add('no-scroll'); document.querySelector('#close-admin')?.focus(); document.querySelector('#admin-overlay')?.addEventListener('click',e=>{if(e.target.id==='admin-overlay')closeAdmin();});
   } catch (error) { console.error(error); toast('No se pudo abrir la administración: ' + error.message); }
 }
-function closeAdmin() { document.querySelector('#admin-overlay')?.remove(); document.querySelector('#form-backdrop')?.remove(); adminOpen=false; document.body.classList.remove('no-scroll'); if(location.hash==='#lunaria-admin') history.replaceState(null,'',location.pathname+location.search); }
+function closeAdmin() { document.querySelector('#admin-overlay')?.remove(); document.querySelector('#form-backdrop')?.remove(); adminOpen=false; document.body.classList.remove('no-scroll');  }
 function showProduct(id) { selectedProduct=data.products.find(p=>p.id===id); if(!selectedProduct)return; document.body.insertAdjacentHTML('beforeend',renderProductModal(selectedProduct)); document.body.classList.add('no-scroll'); document.querySelector('#close-product')?.focus(); }
 function closeProduct() { document.querySelector('#product-backdrop')?.remove(); selectedProduct=null; document.body.classList.remove('no-scroll'); }
 function showProductForm(p=null) { editingProduct=p?.id||null; document.body.insertAdjacentHTML('beforeend',renderProductForm(p)); document.querySelector('#product-form input[name="name"]')?.focus(); }
@@ -202,6 +209,7 @@ async function initialize() {
     session = sessionData.session;
     await loadData(false);
     render();
+    if (adminMode) await openAdmin();
   } catch (error) {
     console.error(error);
     document.querySelector('#app').innerHTML = '<main class="section-wrap"><h1>No se pudo cargar el catálogo</h1><p>Comprueba la conexión con Supabase y vuelve a intentarlo.</p></main>';
@@ -215,7 +223,8 @@ document.addEventListener('click', async e=>{
  if(e.target?.id==='admin-overlay'){closeAdmin();return;}
  const t=e.target.closest('button,a'); if(!t)return;
  
- if(t.id==='close-login'||t.id==='cancel-login'){document.querySelector('#login-backdrop')?.remove();if(location.hash==='#lunaria-admin')history.replaceState(null,'',location.pathname+location.search);return;}
+ if(t.id==='close-login'||t.id==='cancel-login'){document.querySelector('#login-backdrop')?.remove();return;}
+ if(t.id==='open-admin'){openAdmin();return;}
  if(t.id==='sign-out'){await supabase.auth.signOut();session=null;isAdmin=false;closeAdmin();toast('Sesión cerrada.');return;}
  if(t.id==='mobile-menu'){const nav=document.querySelector('.main-nav');const open=nav.classList.toggle('mobile-open');t.setAttribute('aria-expanded',String(open));return;}
  if(t.dataset.collection){activeCollection=t.dataset.collection;activeAvailability='all';document.querySelector('#catalogo')?.scrollIntoView({behavior:'smooth'});render();return;}
@@ -250,5 +259,4 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySe
 
 // Add live-region toast once so feedback is announced to assistive technology.
 document.body.insertAdjacentHTML('beforeend','<div id="toast" class="toast" role="status" aria-live="polite"></div>');
-if(location.hash==='#lunaria-admin') openAdmin();
-window.addEventListener('hashchange',()=>{if(location.hash==='#lunaria-admin'&&!adminOpen)openAdmin();});
+
