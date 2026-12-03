@@ -37,3 +37,6 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 @keyframes page-out{to{opacity:.82}}
 @keyframes page-in{from{opacity:.82}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root),::view-transition-old(catalog-grid),::view-transition-new(catalog-grid){animation:none}}
+
+/* Jerarquía tipográfica del apartado La marca */
+.brand-copy h2 .brand-subtitle{display:inline-block;margin-top:12px;font-family:var(--sans);font-size:clamp(14px,1.5vw,17px);font-weight:500;line-height:1.55;letter-spacing:0;color:#a95e58}
