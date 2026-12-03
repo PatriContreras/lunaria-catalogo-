@@ -1,4 +1,6 @@
--- Esquema inicial para conectar Lunaria a Supabase antes de publicar.
+-- Lunaria: esquema inicial con acceso público de lectura y escritura restringida
+-- exclusivamente al usuario incluido en public.admin_users.
+
 create extension if not exists pgcrypto;
 
 create table if not exists public.collections (
@@ -36,36 +38,102 @@ create table if not exists public.brand_settings (
   updated_at timestamptz not null default now()
 );
 
+-- Lista de usuarios autorizados a administrar Lunaria.
+-- No existe ninguna política que permita registrarse como administrador desde el cliente.
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
 alter table public.collections enable row level security;
 alter table public.products enable row level security;
 alter table public.brand_settings enable row level security;
+alter table public.admin_users enable row level security;
 
--- Lectura pública solo de contenido publicado/visible.
+-- Función segura para comprobar si el usuario autenticado está autorizado.
+create or replace function public.is_lunaria_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.admin_users
+    where user_id = (select auth.uid())
+  );
+$$;
+
+revoke all on function public.is_lunaria_admin() from public;
+grant execute on function public.is_lunaria_admin() to authenticated;
+
+-- Permisos SQL; las políticas RLS determinan qué filas puede consultar o modificar cada rol.
+grant select on public.collections, public.products, public.brand_settings to anon, authenticated;
+grant insert, update, delete on public.collections, public.products, public.brand_settings to authenticated;
+grant select on public.admin_users to authenticated;
+
+-- Lectura pública del catálogo publicado/visible.
+drop policy if exists "Public can read visible collections" on public.collections;
 create policy "Public can read visible collections" on public.collections
-  for select using (is_visible = true);
+  for select to anon, authenticated using (is_visible = true);
+
+drop policy if exists "Public can read published products" on public.products;
 create policy "Public can read published products" on public.products
-  for select using (published = true);
+  for select to anon, authenticated using (published = true);
+
+drop policy if exists "Public can read brand settings" on public.brand_settings;
 create policy "Public can read brand settings" on public.brand_settings
-  for select using (true);
+  for select to anon, authenticated using (true);
 
--- Las escrituras requieren un usuario autenticado. Configura el usuario administrador
--- desde Supabase Auth y restringe su acceso antes de publicar.
+-- El administrador solo puede consultar su propia autorización.
+drop policy if exists "Admins can read own admin record" on public.admin_users;
+create policy "Admins can read own admin record" on public.admin_users
+  for select to authenticated using (user_id = (select auth.uid()));
+
+-- Solo los usuarios incluidos manualmente en admin_users pueden gestionar el catálogo.
+drop policy if exists "Authenticated admins manage collections" on public.collections;
 create policy "Authenticated admins manage collections" on public.collections
-  for all to authenticated using (true) with check (true);
-create policy "Authenticated admins manage products" on public.products
-  for all to authenticated using (true) with check (true);
-create policy "Authenticated admins manage brand settings" on public.brand_settings
-  for all to authenticated using (true) with check (true);
+  for all to authenticated
+  using (public.is_lunaria_admin())
+  with check (public.is_lunaria_admin());
 
+drop policy if exists "Authenticated admins manage products" on public.products;
+create policy "Authenticated admins manage products" on public.products
+  for all to authenticated
+  using (public.is_lunaria_admin())
+  with check (public.is_lunaria_admin());
+
+drop policy if exists "Authenticated admins manage brand settings" on public.brand_settings;
+create policy "Authenticated admins manage brand settings" on public.brand_settings
+  for all to authenticated
+  using (public.is_lunaria_admin())
+  with check (public.is_lunaria_admin());
+
+-- Almacenamiento público para mostrar imágenes del catálogo.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('lunaria-products', 'lunaria-products', true, 5242880, array['image/jpeg','image/png','image/webp'])
-on conflict (id) do nothing;
+on conflict (id) do update
+set public = true,
+    file_size_limit = 5242880,
+    allowed_mime_types = array['image/jpeg','image/png','image/webp'];
 
+drop policy if exists "Public can view product images" on storage.objects;
 create policy "Public can view product images" on storage.objects
-  for select using (bucket_id = 'lunaria-products');
+  for select to anon, authenticated using (bucket_id = 'lunaria-products');
+
+drop policy if exists "Authenticated admins upload product images" on storage.objects;
 create policy "Authenticated admins upload product images" on storage.objects
-  for insert to authenticated with check (bucket_id = 'lunaria-products');
+  for insert to authenticated
+  with check (bucket_id = 'lunaria-products' and public.is_lunaria_admin());
+
+drop policy if exists "Authenticated admins update product images" on storage.objects;
 create policy "Authenticated admins update product images" on storage.objects
-  for update to authenticated using (bucket_id = 'lunaria-products') with check (bucket_id = 'lunaria-products');
+  for update to authenticated
+  using (bucket_id = 'lunaria-products' and public.is_lunaria_admin())
+  with check (bucket_id = 'lunaria-products' and public.is_lunaria_admin());
+
+drop policy if exists "Authenticated admins delete product images" on storage.objects;
 create policy "Authenticated admins delete product images" on storage.objects
-  for delete to authenticated using (bucket_id = 'lunaria-products');
+  for delete to authenticated
+  using (bucket_id = 'lunaria-products' and public.is_lunaria_admin());
