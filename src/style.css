@@ -25,3 +25,15 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 @keyframes catalog-card-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 .collection-card,.filter-chip,.main-nav a,.button-text{transition:color .22s ease,background-color .22s ease,border-color .22s ease,transform .25s ease,box-shadow .25s ease}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.product-card{animation:none}.admin-panel,.product-modal,.admin-overlay,.modal-backdrop{transition:none}}
+
+/* Transiciones de contenido: crossfade + desplazamiento corto al cambiar vistas */
+#product-grid{view-transition-name:catalog-grid}
+::view-transition-old(catalog-grid){animation:catalog-out .22s ease both}
+::view-transition-new(catalog-grid){animation:catalog-in .34s cubic-bezier(.2,.7,.25,1) both}
+::view-transition-old(root){animation:page-out .18s ease both}
+::view-transition-new(root){animation:page-in .3s ease both}
+@keyframes catalog-out{to{opacity:0;transform:translateY(-5px)}}
+@keyframes catalog-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes page-out{to{opacity:.82}}
+@keyframes page-in{from{opacity:.82}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root),::view-transition-old(catalog-grid),::view-transition-new(catalog-grid){animation:none}}
