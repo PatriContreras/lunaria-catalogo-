@@ -202,6 +202,11 @@ function showProductForm(p=null) { editingProduct=p?.id||null; document.body.ins
 function showCollectionForm(c=null) { editingCollection=c?.id||null; document.body.insertAdjacentHTML('beforeend',renderCollectionForm(c)); document.querySelector('#collection-form input[name="name"]')?.focus(); }
 function closeForm() { document.querySelector('#form-backdrop')?.remove(); editingProduct=null; editingCollection=null; }
 function render() { document.querySelector('#app').innerHTML=renderHome(); }
+function renderSmooth() {
+  const update=()=>render();
+  if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(update);
+  else update();
+}
 
 async function initialize() {
   try {
@@ -227,10 +232,10 @@ document.addEventListener('click', async e=>{
  if(t.id==='open-admin'){openAdmin();return;}
  if(t.id==='sign-out'){await supabase.auth.signOut();session=null;isAdmin=false;closeAdmin();toast('Sesión cerrada.');return;}
  if(t.id==='mobile-menu'){const nav=document.querySelector('.main-nav');const open=nav.classList.toggle('mobile-open');t.setAttribute('aria-expanded',String(open));return;}
- if(t.dataset.collection){activeCollection=t.dataset.collection;activeAvailability='all';render();document.querySelector('#catalogo')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
- if(t.dataset.filterCollection!==undefined){activeCollection=t.dataset.filterCollection;render();document.querySelector('#catalogo')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ if(t.dataset.collection){activeCollection=t.dataset.collection;activeAvailability='all';renderSmooth();document.querySelector('#catalogo')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ if(t.dataset.filterCollection!==undefined){activeCollection=t.dataset.filterCollection;renderSmooth();document.querySelector('#catalogo')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
  if(t.dataset.product){showProduct(t.dataset.product);return;}
- if(t.id==='clear-filters'){activeCollection='all';activeAvailability='all';searchTerm='';sortBy='featured';render();document.querySelector('#catalogo')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ if(t.id==='clear-filters'){activeCollection='all';activeAvailability='all';searchTerm='';sortBy='featured';renderSmooth();document.querySelector('#catalogo')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
  if(t.id==='close-product'||t.id==='product-backdrop'){if(t.id==='product-backdrop'&&e.target!==t)return;closeProduct();return;}
  if(t.id==='close-admin'){closeAdmin();return;}
  if(t.id==='confirm-cancel'||t.id==='confirm-backdrop'){if(t.id==='confirm-backdrop'&&e.target!==t)return;document.querySelector('#confirm-backdrop')?.remove();return;}
@@ -246,8 +251,8 @@ document.addEventListener('click', async e=>{
  if(t.id==='privacy-link'){e.preventDefault();showMessage('Política de privacidad','Antes de publicar, añade aquí el aviso legal y la política de privacidad correspondientes a tu actividad.');return;}
 });
 
-document.addEventListener('input',e=>{if(e.target.id==='search-input'){searchTerm=e.target.value;const pos=e.target.selectionStart;const grid=document.querySelector('#product-grid');if(grid){grid.innerHTML=visibleProducts().map(renderProductCard).join('')||'<div class="empty-catalog"><h3>No encontramos ese diseño.</h3><p>Prueba con otro nombre o limpia la búsqueda.</p></div>';const count=document.querySelector('.results-count');if(count)count.textContent=`${visibleProducts().length} diseños encontrados`;const input=document.querySelector('#search-input');input.focus();input.setSelectionRange(pos,pos);}}});
-document.addEventListener('change',e=>{if(e.target.id==='sort-select'){sortBy=e.target.value;render();}if(e.target.id==='availability-select'){activeAvailability=e.target.value;render();}if(e.target.name==='images'){const preview=document.querySelector('#upload-preview');if(preview){preview.innerHTML=[...e.target.files].map(f=>`<span>${esc(f.name)}</span>`).join('');}}});
+document.addEventListener('input',e=>{if(e.target.id==='search-input'){searchTerm=e.target.value;const pos=e.target.selectionStart;const grid=document.querySelector('#product-grid');if(grid){const updateGrid=()=>{grid.innerHTML=visibleProducts().map(renderProductCard).join('')||'<div class="empty-catalog"><h3>No encontramos ese diseño.</h3><p>Prueba con otro nombre o limpia la búsqueda.</p></div>';};if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){grid.style.viewTransitionName='catalog-grid';document.startViewTransition(updateGrid);}else updateGrid();const count=document.querySelector('.results-count');if(count)count.textContent=`${visibleProducts().length} diseños encontrados`;const input=document.querySelector('#search-input');input.focus();input.setSelectionRange(pos,pos);}}});
+document.addEventListener('change',e=>{if(e.target.id==='sort-select'){sortBy=e.target.value;renderSmooth();}if(e.target.id==='availability-select'){activeAvailability=e.target.value;renderSmooth();}if(e.target.name==='images'){const preview=document.querySelector('#upload-preview');if(preview){preview.innerHTML=[...e.target.files].map(f=>`<span>${esc(f.name)}</span>`).join('');}}});
 document.addEventListener('submit',async e=>{
 
  if(e.target.id==='login-form'){e.preventDefault();const fd=new FormData(e.target);const errorBox=document.querySelector('#login-error');const submit=e.target.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Entrando…';const {data:authData,error}=await supabase.auth.signInWithPassword({email:fd.get('email'),password:fd.get('password')});if(error){errorBox.textContent='No se ha podido iniciar sesión. Comprueba el email y la contraseña.';submit.disabled=false;submit.textContent='Entrar';return;}session=authData.session;try{isAdmin=await verifyAdmin();if(!isAdmin){await supabase.auth.signOut();session=null;throw new Error('Esta cuenta no está autorizada como administradora.');}document.querySelector('#login-backdrop')?.remove();await loadData(true);render();adminOpen=true;document.body.insertAdjacentHTML('beforeend',adminPanel());document.body.classList.add('no-scroll');const overlay=document.querySelector('#admin-overlay');requestAnimationFrame(()=>overlay?.classList.add('is-visible'));overlay?.addEventListener('click',ev=>{if(ev.target.id==='admin-overlay')closeAdmin();});}catch(error){errorBox.textContent=error.message;submit.disabled=false;submit.textContent='Entrar';}}
