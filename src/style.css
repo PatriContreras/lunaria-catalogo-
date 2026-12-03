@@ -87,3 +87,9 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 /* Centrado óptico del logotipo en la cabecera */
 .site-header .brand{align-self:center;position:relative;top:-3px;flex:none}
 .site-header .brand img{display:block;width:100%;height:auto;object-fit:contain}
+
+
+/* Evitar glifos emoji de sistema en los motivos decorativos */
+.handmade-star,.brand-mark span{font-family:'Quicksand',sans-serif!important;font-variant-emoji:text!important;color:#a95e58!important}
+.handmade-star{font-size:29px;font-weight:700;line-height:1}
+.brand-mark span{color:#fff!important}
