@@ -8,3 +8,20 @@
 /* Visible only in the private admin-preview URL (?admin=1). */
 .admin-entry{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:10px 15px;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer;transition:background .2s,border-color .2s}.admin-entry:hover{background:#a94e4a;border-color:#a94e4a}
 @media(max-width:620px){.admin-entry{padding:9px 11px;font-size:10px}.header-actions{gap:10px}}
+
+/* Transiciones suaves de navegación y capas */
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+.admin-overlay,.modal-backdrop,.form-backdrop{opacity:0;transition:opacity .28s ease}
+.admin-overlay.is-visible,.modal-backdrop.is-visible,.form-backdrop.is-visible{opacity:1}
+.admin-overlay.is-closing,.modal-backdrop.is-closing,.form-backdrop.is-closing{opacity:0;pointer-events:none}
+.admin-panel{transform:translateX(32px);opacity:.92;transition:transform .32s cubic-bezier(.22,.75,.25,1),opacity .32s ease}
+.admin-overlay.is-visible .admin-panel{transform:translateX(0);opacity:1}
+.admin-overlay.is-closing .admin-panel{transform:translateX(24px);opacity:.96}
+.product-modal{transform:translateY(14px) scale(.99);opacity:.96;transition:transform .28s cubic-bezier(.22,.75,.25,1),opacity .28s ease}
+.modal-backdrop.is-visible .product-modal{transform:translateY(0) scale(1);opacity:1}
+.modal-backdrop.is-closing .product-modal{transform:translateY(10px) scale(.99)}
+.product-card{animation:catalog-card-in .38s both;animation-delay:calc(var(--card-index,0)*35ms)}
+.product-card:nth-child(1){--card-index:0}.product-card:nth-child(2){--card-index:1}.product-card:nth-child(3){--card-index:2}.product-card:nth-child(4){--card-index:3}.product-card:nth-child(5){--card-index:4}.product-card:nth-child(6){--card-index:5}.product-card:nth-child(7){--card-index:6}.product-card:nth-child(8){--card-index:7}
+@keyframes catalog-card-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.collection-card,.filter-chip,.main-nav a,.button-text{transition:color .22s ease,background-color .22s ease,border-color .22s ease,transform .25s ease,box-shadow .25s ease}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.product-card{animation:none}.admin-panel,.product-modal,.admin-overlay,.modal-backdrop,.form-backdrop{transition:none}}
