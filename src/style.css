@@ -6,5 +6,5 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* Visible only in the private admin-preview URL (?admin=1). */
-.admin-entry{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:10px 15px;font:700 11px var(--sans);letter-spacing:.04em;cursor:pointer;transition:background .2s,border-color .2s}.admin-entry:hover{background:#a94e4a;border-color:#a94e4a}
+.admin-entry{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:10px 15px;font:700 11px inherit;letter-spacing:.04em;cursor:pointer;transition:background .2s,border-color .2s}.admin-entry:hover{background:#a94e4a;border-color:#a94e4a}
 @media(max-width:620px){.admin-entry{padding:9px 11px;font-size:10px}.header-actions{gap:10px}}
