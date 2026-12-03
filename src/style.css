@@ -40,3 +40,40 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 
 /* Jerarquía tipográfica del apartado La marca */
 .brand-copy h2 .brand-subtitle{display:inline-block;margin-top:12px;font-family:var(--sans);font-size:clamp(14px,1.5vw,17px);font-weight:500;line-height:1.55;letter-spacing:0;color:#a95e58}
+
+
+/* Mejoras de legibilidad, marca y versión móvil */
+:root{--muted:#625d56}
+.brand{width:205px}
+.eyebrow{font-size:11px;color:#76514b}
+.section-side-note{font-size:13px;color:#5f5952}
+.collection-index{font-size:11px;color:#62584f}
+.collection-description{font-size:12px;color:#514a43}
+.filter-chip{font-size:12px}
+.search-box input{font-size:13px;color:#302d29}
+.search-box input::placeholder{color:#69635c;opacity:1}
+.select-wrap select{font-size:12px;color:#393530}
+.product-collection{font-size:10px;color:#705d55}
+.product-meta h3{font-size:15px}
+.product-price{font-size:13px}
+.results-count{font-size:11px;color:#625d56}
+.empty-catalog p{font-size:13px;color:#5f5952}
+.text-button{font-size:12px}
+.hero-footnote{font-size:12px;color:#5f5952}
+.footer-top p{font-size:12px;color:#ded7cf}
+.footer-bottom{font-size:10px;color:#ded7cf}
+.brand-copy>p:not(.eyebrow):not(.brand-signature){font-size:14px;color:#514b45}
+.brand-signature{font-size:19px}
+@media(max-width:620px){
+  .brand{width:174px}
+  .hero-art{display:none}
+  .hero{min-height:0;padding-top:46px;padding-bottom:48px}
+  .hero-footnote{margin-top:30px}
+  .eyebrow{font-size:10px}
+  .collection-description{font-size:12px}
+  .product-collection{font-size:9px}
+  .product-meta h3{font-size:13px}
+  .product-price{font-size:12px}
+  .brand-copy>p:not(.eyebrow):not(.brand-signature){font-size:13px}
+  .footer-bottom{font-size:10px}
+}
