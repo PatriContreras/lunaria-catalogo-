@@ -77,3 +77,13 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
   .brand-copy>p:not(.eyebrow):not(.brand-signature){font-size:13px}
   .footer-bottom{font-size:10px}
 }
+
+
+/* Ajustes de identidad visual: sustituir el icono verde por un motivo de marca */
+.brand-mark{background:#efaca4;border:1px solid rgba(169,78,74,.18)}
+.brand-mark img{display:none}
+.brand-mark span{font-family:'Quicksand',sans-serif;font-size:76px;font-weight:500;line-height:1;color:#fff;transform:translateY(-3px)}
+@media(max-width:620px){.brand-mark span{font-size:52px}}
+/* Centrado óptico del logotipo en la cabecera */
+.site-header .brand{align-self:center;position:relative;top:-3px;flex:none}
+.site-header .brand img{display:block;width:100%;height:auto;object-fit:contain}
