@@ -2,5 +2,13 @@
   "name": "lunaria-catalogo",
   "private": true,
   "version": "0.1.0",
-  "scripts": { "start": "python3 -m http.server 8000" }
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
 }
