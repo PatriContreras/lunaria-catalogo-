@@ -211,6 +211,8 @@ initialize();
 supabase.auth.onAuthStateChange((_event, nextSession) => { session = nextSession; });
 
 document.addEventListener('click', async e=>{
+ // El fondo del panel no es un botón ni un enlace: comprobarlo antes del filtro.
+ if(e.target?.id==='admin-overlay'){closeAdmin();return;}
  const t=e.target.closest('button,a'); if(!t)return;
  
  if(t.id==='close-login'||t.id==='cancel-login'){document.querySelector('#login-backdrop')?.remove();if(location.hash==='#lunaria-admin')history.replaceState(null,'',location.pathname+location.search);return;}
@@ -222,7 +224,6 @@ document.addEventListener('click', async e=>{
  if(t.id==='clear-filters'){activeCollection='all';activeAvailability='all';searchTerm='';sortBy='featured';render();document.querySelector('#catalogo')?.scrollIntoView({behavior:'smooth'});return;}
  if(t.id==='close-product'||t.id==='product-backdrop'){if(t.id==='product-backdrop'&&e.target!==t)return;closeProduct();return;}
  if(t.id==='close-admin'){closeAdmin();return;}
- if(t.id==='admin-overlay'&&e.target===t){closeAdmin();return;}
  if(t.id==='confirm-cancel'||t.id==='confirm-backdrop'){if(t.id==='confirm-backdrop'&&e.target!==t)return;document.querySelector('#confirm-backdrop')?.remove();return;}
  if(t.dataset.adminTab){adminTab=t.dataset.adminTab;refreshAdmin();return;}
  if(t.id==='add-product'){showProductForm();return;}
