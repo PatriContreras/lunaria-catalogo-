@@ -244,7 +244,7 @@ document.addEventListener('click', async e=>{
  
  if(t.id==='close-login'||t.id==='cancel-login'){document.querySelector('#login-backdrop')?.remove();return;}
  if(t.id==='forgot-password'){showRecoveryRequest();return;}
- if(t.id==='back-to-login'){showLogin();return;}
+ if(t.id==='back-to-login'){document.querySelector('#login-backdrop')?.remove();showLogin();return;}
  if(t.id==='open-admin'){openAdmin();return;}
  if(t.id==='sign-out'){await supabase.auth.signOut();session=null;isAdmin=false;closeAdmin();toast('Sesión cerrada.');return;}
  if(t.id==='mobile-menu'){const nav=document.querySelector('.main-nav');const open=nav.classList.toggle('mobile-open');t.setAttribute('aria-expanded',String(open));return;}
